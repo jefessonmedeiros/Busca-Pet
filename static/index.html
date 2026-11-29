@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Busca Pet — Pets Perdidos e Encontrados</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-conteudo">
+      <div>
+        <h1>Busca Pet</h1>
+        <p class="subtitulo">Registo e consulta de animais perdidos ou encontrados</p>
+      </div>
+      <button id="btn-novo" class="btn btn-primario" type="button">+ Nova ocorrência</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filtros">
+      <div class="campo">
+        <label for="filtro-status">Estado</label>
+        <select id="filtro-status">
+          <option value="ATIVO">Ativos</option>
+          <option value="REENCONTRADO">Reencontrados</option>
+          <option value="TODOS">Todos</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="filtro-tipo">Tipo</label>
+        <select id="filtro-tipo">
+          <option value="TODOS">Todos</option>
+          <option value="PERDIDO">Perdido</option>
+          <option value="ENCONTRADO">Encontrado</option>
+        </select>
+      </div>
+
+      <div class="campo campo-cresce">
+        <label for="filtro-bairro">Bairro</label>
+        <input id="filtro-bairro" type="text" placeholder="Filtrar por bairro..." />
+      </div>
+    </section>
+
+    <section id="lista-ocorrencias" class="grid-cards"></section>
+  </main>
+
+  <dialog id="modal-form" class="modal">
+    <form id="form-ocorrencia" method="dialog" class="modal-corpo">
+      <div class="modal-topo">
+        <h2 id="modal-titulo">Nova ocorrência</h2>
+        <button id="btn-fechar-modal" type="button" class="btn-icone">✕</button>
+      </div>
+
+      <input type="hidden" id="ocorrencia-id" />
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label for="tipo">Tipo *</label>
+          <select id="tipo" required>
+            <option value="PERDIDO">PERDIDO</option>
+            <option value="ENCONTRADO">ENCONTRADO</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="nome_pet">Nome do pet</label>
+          <input id="nome_pet" type="text" placeholder="Ex.: Thor" />
+        </div>
+      </div>
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label for="especie">Espécie</label>
+          <input id="especie" type="text" value="Cachorro" placeholder="Cachorro, Gato..." />
+        </div>
+
+        <div class="campo">
+          <label for="porte">Porte</label>
+          <input id="porte" type="text" placeholder="Pequeno, Médio, Grande" />
+        </div>
+      </div>
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label for="cor">Cor</label>
+          <input id="cor" type="text" placeholder="Ex.: Caramelo" />
+        </div>
+
+        <div class="campo">
+          <label for="bairro">Bairro *</label>
+          <input id="bairro" type="text" required placeholder="Ex.: Centro" />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="contato">Contacto (telefone ou WhatsApp) *</label>
+        <input id="contato" type="text" required placeholder="Ex.: (86) 99999-9999" />
+      </div>
+
+      <div class="campo">
+        <label for="foto_url">URL da foto (opcional)</label>
+        <input id="foto_url" type="url" placeholder="https://..." />
+      </div>
+
+      <div class="campo">
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao" rows="3" placeholder="Detalhes do local, coleira ou comportamento..."></textarea>
+      </div>
+
+      <div class="modal-acoes">
+        <button type="button" id="btn-cancelar" class="btn btn-secundario">Cancelar</button>
+        <button type="submit" class="btn btn-primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
