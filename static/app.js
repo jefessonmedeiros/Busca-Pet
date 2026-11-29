@@ -82,6 +82,23 @@ function limparSessao() {
   localStorage.removeItem(STORAGE_USER_KEY);
 }
 
+function podeGerenciarOcorrencia(item) {
+  if (item.usuario_id === null || item.usuario_id === undefined) {
+    return true;
+  }
+  const usuario = obterUsuarioSalvo();
+  return Boolean(usuario && Number(usuario.id) === Number(item.usuario_id));
+}
+
+function cabecalhosAuthJson() {
+  const cabecalhos = { "Content-Type": "application/json" };
+  const token = obterToken();
+  if (token) {
+    cabecalhos.Authorization = `Bearer ${token}`;
+  }
+  return cabecalhos;
+}
+
 function alternarAbaAuth(modo) {
   erroAuth.classList.add("oculto");
   erroLogin.classList.add("oculto");
@@ -265,32 +282,34 @@ function criarCartao(item) {
     corpo.appendChild(descLinha);
   }
 
-  const acoes = document.createElement("div");
-  acoes.className = "cartao-acoes";
+  if (podeGerenciarOcorrencia(item)) {
+    const acoes = document.createElement("div");
+    acoes.className = "cartao-acoes";
 
-  if (!ehReencontrado) {
-    const btnReencontrado = document.createElement("button");
-    btnReencontrado.type = "button";
-    btnReencontrado.className = "btn btn-sucesso btn-sm";
-    btnReencontrado.textContent = "Marcar reencontrado";
-    btnReencontrado.addEventListener("click", () => marcarReencontrado(item.id));
-    acoes.appendChild(btnReencontrado);
+    if (!ehReencontrado) {
+      const btnReencontrado = document.createElement("button");
+      btnReencontrado.type = "button";
+      btnReencontrado.className = "btn btn-sucesso btn-sm";
+      btnReencontrado.textContent = "Marcar reencontrado";
+      btnReencontrado.addEventListener("click", () => marcarReencontrado(item.id));
+      acoes.appendChild(btnReencontrado);
+    }
+
+    const btnEditar = document.createElement("button");
+    btnEditar.type = "button";
+    btnEditar.className = "btn btn-secundario btn-sm";
+    btnEditar.textContent = "Editar";
+    btnEditar.addEventListener("click", () => abrirModalParaEditar(item));
+
+    const btnExcluir = document.createElement("button");
+    btnExcluir.type = "button";
+    btnExcluir.className = "btn btn-perigo btn-sm";
+    btnExcluir.textContent = "Excluir";
+    btnExcluir.addEventListener("click", () => excluirOcorrencia(item.id, item.nome_pet));
+
+    acoes.append(btnEditar, btnExcluir);
+    corpo.appendChild(acoes);
   }
-
-  const btnEditar = document.createElement("button");
-  btnEditar.type = "button";
-  btnEditar.className = "btn btn-secundario btn-sm";
-  btnEditar.textContent = "Editar";
-  btnEditar.addEventListener("click", () => abrirModalParaEditar(item));
-
-  const btnExcluir = document.createElement("button");
-  btnExcluir.type = "button";
-  btnExcluir.className = "btn btn-perigo btn-sm";
-  btnExcluir.textContent = "Excluir";
-  btnExcluir.addEventListener("click", () => excluirOcorrencia(item.id, item.nome_pet));
-
-  acoes.append(btnEditar, btnExcluir);
-  corpo.appendChild(acoes);
 
   cartao.append(wrapImg, corpo);
   return cartao;
@@ -333,11 +352,12 @@ async function marcarReencontrado(id) {
   try {
     const resposta = await fetch(`${API_OCORRENCIAS}/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: cabecalhosAuthJson(),
       body: JSON.stringify({ status: "REENCONTRADO" }),
     });
     if (!resposta.ok) {
-      throw new Error("Não foi possível atualizar o estado.");
+      const erroDados = await resposta.json().catch(() => null);
+      throw new Error(erroDados?.detail || "Não foi possível atualizar o estado.");
     }
     mostrarAviso("Ocorrência marcada como reencontrada.");
     await carregarOcorrencias();
@@ -353,9 +373,13 @@ async function excluirOcorrencia(id, nome) {
   }
 
   try {
-    const resposta = await fetch(`${API_OCORRENCIAS}/${id}`, { method: "DELETE" });
+    const resposta = await fetch(`${API_OCORRENCIAS}/${id}`, {
+      method: "DELETE",
+      headers: cabecalhosAuthJson(),
+    });
     if (!resposta.ok) {
-      throw new Error("Não foi possível excluir a ocorrência.");
+      const erroDados = await resposta.json().catch(() => null);
+      throw new Error(erroDados?.detail || "Não foi possível excluir a ocorrência.");
     }
     mostrarAviso("Ocorrência removida com sucesso.");
     await carregarOcorrencias();
@@ -495,12 +519,6 @@ form.addEventListener("submit", async (evento) => {
     payload.status = campoStatus.value;
   }
 
-  const cabecalhos = { "Content-Type": "application/json" };
-  const token = obterToken();
-  if (token) {
-    cabecalhos.Authorization = `Bearer ${token}`;
-  }
-
   btnSalvar.disabled = true;
   const textoOriginal = btnSalvar.textContent;
   btnSalvar.textContent = "Salvando...";
@@ -511,7 +529,7 @@ form.addEventListener("submit", async (evento) => {
 
     const resposta = await fetch(url, {
       method: metodo,
-      headers: cabecalhos,
+      headers: cabecalhosAuthJson(),
       body: JSON.stringify(payload),
     });
 
