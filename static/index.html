@@ -3,118 +3,218 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Busca Pet — Pets Perdidos e Encontrados</title>
+  <title>Busca Pet — Registo e consulta de animais</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
   <header class="topo">
     <div class="container topo-conteudo">
-      <div>
-        <h1>Busca Pet</h1>
-        <p class="subtitulo">Registo e consulta de animais perdidos ou encontrados</p>
+      <div class="marca">
+        <span class="marca-selo">Busca Pet</span>
+        <h1>Animais perdidos e encontrados</h1>
+        <p>Registo e consulta comunitária com atualização em tempo real.</p>
       </div>
-      <button id="btn-novo" class="btn btn-primario" type="button">+ Nova ocorrência</button>
+      <button type="button" id="btn-nova-ocorrencia" class="btn btn-primario">
+        + Nova ocorrência
+      </button>
     </div>
   </header>
 
-  <main class="container">
-    <section class="filtros">
-      <div class="campo">
-        <label for="filtro-status">Estado</label>
-        <select id="filtro-status">
-          <option value="ATIVO">Ativos</option>
-          <option value="REENCONTRADO">Reencontrados</option>
-          <option value="TODOS">Todos</option>
-        </select>
-      </div>
-
-      <div class="campo">
-        <label for="filtro-tipo">Tipo</label>
-        <select id="filtro-tipo">
-          <option value="TODOS">Todos</option>
-          <option value="PERDIDO">Perdido</option>
-          <option value="ENCONTRADO">Encontrado</option>
-        </select>
-      </div>
-
-      <div class="campo campo-cresce">
-        <label for="filtro-bairro">Bairro</label>
-        <input id="filtro-bairro" type="text" placeholder="Filtrar por bairro..." />
-      </div>
-    </section>
-
-    <section id="lista-ocorrencias" class="grid-cards"></section>
-  </main>
-
-  <dialog id="modal-form" class="modal">
-    <form id="form-ocorrencia" method="dialog" class="modal-corpo">
-      <div class="modal-topo">
-        <h2 id="modal-titulo">Nova ocorrência</h2>
-        <button id="btn-fechar-modal" type="button" class="btn-icone">✕</button>
-      </div>
-
-      <input type="hidden" id="ocorrencia-id" />
-
-      <div class="linha-dupla">
+  <main class="container principal">
+    <section class="painel-filtros" aria-label="Filtros de pesquisa">
+      <div class="filtros-grid">
         <div class="campo">
-          <label for="tipo">Tipo *</label>
-          <select id="tipo" required>
-            <option value="PERDIDO">PERDIDO</option>
-            <option value="ENCONTRADO">ENCONTRADO</option>
+          <label for="filtro-status">Estado</label>
+          <select id="filtro-status">
+            <option value="ATIVO" selected>Ativos</option>
+            <option value="REENCONTRADO">Reencontrados</option>
+            <option value="TODOS">Todos</option>
           </select>
         </div>
 
         <div class="campo">
-          <label for="nome_pet">Nome do pet</label>
-          <input id="nome_pet" type="text" placeholder="Ex.: Thor" />
-        </div>
-      </div>
-
-      <div class="linha-dupla">
-        <div class="campo">
-          <label for="especie">Espécie</label>
-          <input id="especie" type="text" value="Cachorro" placeholder="Cachorro, Gato..." />
+          <label for="filtro-tipo">Tipo</label>
+          <select id="filtro-tipo">
+            <option value="TODOS" selected>Todos</option>
+            <option value="PERDIDO">Perdido</option>
+            <option value="ENCONTRADO">Encontrado</option>
+          </select>
         </div>
 
-        <div class="campo">
-          <label for="porte">Porte</label>
-          <input id="porte" type="text" placeholder="Pequeno, Médio, Grande" />
+        <div class="campo campo-alargado">
+          <label for="filtro-bairro">Bairro</label>
+          <input
+            type="text"
+            id="filtro-bairro"
+            placeholder="Filtrar por bairro..."
+            autocomplete="off"
+          />
         </div>
       </div>
+    </section>
 
-      <div class="linha-dupla">
-        <div class="campo">
-          <label for="cor">Cor</label>
-          <input id="cor" type="text" placeholder="Ex.: Caramelo" />
+    <div id="aviso-global" class="aviso oculto" role="status"></div>
+
+    <section aria-label="Lista de ocorrências">
+      <div id="lista-ocorrencias" class="grid-ocorrencias"></div>
+      <div id="estado-vazio" class="estado-vazio oculto">
+        <p>Nenhuma ocorrência encontrada com os filtros atuais.</p>
+        <button type="button" id="btn-limpar-filtros" class="btn btn-secundario">
+          Limpar filtros
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-ocorrencia" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+    <div class="modal-caixa">
+      <div class="modal-cabecalho">
+        <div>
+          <h2 id="titulo-modal">Nova ocorrência</h2>
+          <p class="modal-subtitulo">Preencha os dados para publicar ou atualizar um registo.</p>
         </div>
+        <button type="button" id="btn-fechar-modal" class="btn-icone" aria-label="Fechar janela">
+          &times;
+        </button>
+      </div>
 
-        <div class="campo">
-          <label for="bairro">Bairro *</label>
-          <input id="bairro" type="text" required placeholder="Ex.: Centro" />
+      <form id="form-ocorrencia" class="formulario" novalidate>
+        <input type="hidden" id="ocorrencia-id" />
+
+        <fieldset class="grupo-form">
+          <legend>1. Situação da ocorrência</legend>
+          <div class="linha-2">
+            <div class="campo">
+              <label for="campo-tipo">Tipo *</label>
+              <select id="campo-tipo" name="tipo" required>
+                <option value="PERDIDO">Perdido</option>
+                <option value="ENCONTRADO">Encontrado</option>
+              </select>
+            </div>
+
+            <div id="bloco-status" class="campo oculto">
+              <label for="campo-status">Estado atual</label>
+              <select id="campo-status" name="status">
+                <option value="ATIVO">Ativo</option>
+                <option value="REENCONTRADO">Reencontrado</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="grupo-form">
+          <legend>2. Dados do animal</legend>
+          <div class="linha-2">
+            <div class="campo">
+              <label for="campo-nome-pet">Nome do animal</label>
+              <input
+                type="text"
+                id="campo-nome-pet"
+                name="nome_pet"
+                placeholder="Ex.: Thor ou Sem nome"
+              />
+            </div>
+
+            <div class="campo">
+              <label for="campo-especie">Espécie</label>
+              <select id="campo-especie" name="especie">
+                <option value="Cachorro" selected>Cachorro</option>
+                <option value="Gato">Gato</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="linha-2">
+            <div class="campo">
+              <label for="campo-porte">Porte</label>
+              <select id="campo-porte" name="porte">
+                <option value="">Não informado</option>
+                <option value="Pequeno">Pequeno</option>
+                <option value="Médio">Médio</option>
+                <option value="Grande">Grande</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="campo-cor">Cor / Pelagem</label>
+              <input
+                type="text"
+                id="campo-cor"
+                name="cor"
+                placeholder="Ex.: Caramelo, preto e branco..."
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="grupo-form">
+          <legend>3. Localização e contacto</legend>
+          <div class="linha-2">
+            <div class="campo">
+              <label for="campo-bairro">Bairro *</label>
+              <input
+                type="text"
+                id="campo-bairro"
+                name="bairro"
+                placeholder="Ex.: Centro"
+                required
+              />
+            </div>
+
+            <div class="campo">
+              <label for="campo-contato">Contacto (telefone/WhatsApp) *</label>
+              <input
+                type="text"
+                id="campo-contato"
+                name="contato"
+                placeholder="Ex.: (86) 99999-9999"
+                required
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="grupo-form">
+          <legend>4. Foto e observações</legend>
+          <div class="campo">
+            <label for="campo-foto-url">URL da foto (opcional)</label>
+            <input
+              type="url"
+              id="campo-foto-url"
+              name="foto_url"
+              placeholder="https://exemplo.com/foto-do-pet.jpg"
+            />
+          </div>
+
+          <div id="pre-visualizacao-foto" class="pre-visualizacao oculto">
+            <img id="img-preview" alt="Pré-visualização da foto do animal" />
+          </div>
+
+          <div class="campo">
+            <label for="campo-descricao">Descrição adicional</label>
+            <textarea
+              id="campo-descricao"
+              name="descricao"
+              rows="3"
+              placeholder="Coleira, sinais particulares, ponto de referência ou horário em que foi visto..."
+            ></textarea>
+          </div>
+        </fieldset>
+
+        <div id="erro-formulario" class="erro-form oculto" role="alert"></div>
+
+        <div class="modal-rodape">
+          <button type="button" id="btn-cancelar-modal" class="btn btn-secundario">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-salvar-ocorrencia" class="btn btn-primario">
+            Guardar ocorrência
+          </button>
         </div>
-      </div>
-
-      <div class="campo">
-        <label for="contato">Contacto (telefone ou WhatsApp) *</label>
-        <input id="contato" type="text" required placeholder="Ex.: (86) 99999-9999" />
-      </div>
-
-      <div class="campo">
-        <label for="foto_url">URL da foto (opcional)</label>
-        <input id="foto_url" type="url" placeholder="https://..." />
-      </div>
-
-      <div class="campo">
-        <label for="descricao">Descrição</label>
-        <textarea id="descricao" rows="3" placeholder="Detalhes do local, coleira ou comportamento..."></textarea>
-      </div>
-
-      <div class="modal-acoes">
-        <button type="button" id="btn-cancelar" class="btn btn-secundario">Cancelar</button>
-        <button type="submit" class="btn btn-primario">Guardar</button>
-      </div>
-    </form>
-  </dialog>
+      </form>
+    </div>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>
