@@ -1,77 +1,178 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Busca Pet — Registo e consulta de animais</title>
+  <title>Busca Pet — Cadastro, login e consulta de animais</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <header class="topo">
-    <div class="container topo-conteudo">
-      <div class="marca">
+  <!-- Tela inicial de cadastro / login -->
+  <section id="tela-autenticacao" class="tela-auth" aria-label="Acesso à conta">
+    <div class="auth-card">
+      <div class="auth-cabecalho">
         <span class="marca-selo">Busca Pet</span>
-        <h1>Animais perdidos e encontrados</h1>
-        <p>Registo e consulta comunitária com atualização em tempo real.</p>
+        <h1>Bem-vindo ao Busca Pet</h1>
+        <p>Cadastre-se ou entre para acompanhar e publicar ocorrências de animais.</p>
       </div>
-      <button type="button" id="btn-nova-ocorrencia" class="btn btn-primario">
-        + Nova ocorrência
-      </button>
-    </div>
-  </header>
 
-  <main class="container principal">
-    <section class="painel-filtros" aria-label="Filtros de pesquisa">
-      <div class="filtros-grid">
-        <div class="campo">
-          <label for="filtro-status">Estado</label>
-          <select id="filtro-status">
-            <option value="ATIVO" selected>Ativos</option>
-            <option value="REENCONTRADO">Reencontrados</option>
-            <option value="TODOS">Todos</option>
-          </select>
-        </div>
-
-        <div class="campo">
-          <label for="filtro-tipo">Tipo</label>
-          <select id="filtro-tipo">
-            <option value="TODOS" selected>Todos</option>
-            <option value="PERDIDO">Perdido</option>
-            <option value="ENCONTRADO">Encontrado</option>
-          </select>
-        </div>
-
-        <div class="campo campo-alargado">
-          <label for="filtro-bairro">Bairro</label>
-          <input
-            type="text"
-            id="filtro-bairro"
-            placeholder="Filtrar por bairro..."
-            autocomplete="off"
-          />
-        </div>
-      </div>
-    </section>
-
-    <div id="aviso-global" class="aviso oculto" role="status"></div>
-
-    <section aria-label="Lista de ocorrências">
-      <div id="lista-ocorrencias" class="grid-ocorrencias"></div>
-      <div id="estado-vazio" class="estado-vazio oculto">
-        <p>Nenhuma ocorrência encontrada com os filtros atuais.</p>
-        <button type="button" id="btn-limpar-filtros" class="btn btn-secundario">
-          Limpar filtros
+      <div class="auth-abas" role="tablist">
+        <button type="button" id="aba-cadastro" class="aba-btn ativa" role="tab" aria-selected="true">
+          Criar conta
+        </button>
+        <button type="button" id="aba-login" class="aba-btn" role="tab" aria-selected="false">
+          Entrar
         </button>
       </div>
-    </section>
-  </main>
 
+      <form id="form-cadastro" class="formulario">
+        <div class="campo">
+          <label for="cadastro-nome">Nome completo *</label>
+          <input
+            type="text"
+            id="cadastro-nome"
+            name="nome"
+            placeholder="Seu nome"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="cadastro-email">E-mail *</label>
+          <input
+            type="email"
+            id="cadastro-email"
+            name="email"
+            placeholder="voce@exemplo.com"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="cadastro-senha">Senha (mínimo 6 caracteres) *</label>
+          <input
+            type="password"
+            id="cadastro-senha"
+            name="senha"
+            placeholder="Crie uma senha"
+            minlength="6"
+            required
+          />
+        </div>
+
+        <div id="erro-auth" class="erro-form oculto" role="alert"></div>
+
+        <button type="submit" id="btn-enviar-cadastro" class="btn btn-primario btn-bloco">
+          Cadastrar e entrar
+        </button>
+      </form>
+
+      <form id="form-login" class="formulario oculto">
+        <div class="campo">
+          <label for="login-email">E-mail *</label>
+          <input
+            type="email"
+            id="login-email"
+            name="email"
+            placeholder="voce@exemplo.com"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="login-senha">Senha *</label>
+          <input
+            type="password"
+            id="login-senha"
+            name="senha"
+            placeholder="Sua senha"
+            required
+          />
+        </div>
+
+        <div id="erro-login" class="erro-form oculto" role="alert"></div>
+
+        <button type="submit" id="btn-enviar-login" class="btn btn-primario btn-bloco">
+          Entrar
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Tela principal do site -->
+  <div id="tela-principal" class="oculto">
+    <header class="topo">
+      <div class="container topo-conteudo">
+        <div class="marca">
+          <span class="marca-selo">Busca Pet</span>
+          <h1>Animais perdidos e encontrados</h1>
+          <p id="saudacao-usuario">Registro e consulta comunitária com atualização em tempo real.</p>
+        </div>
+        <div class="topo-acoes">
+          <button type="button" id="btn-nova-ocorrencia" class="btn btn-primario">
+            + Nova ocorrência
+          </button>
+          <button type="button" id="btn-sair" class="btn btn-secundario">
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container principal">
+      <section class="painel-filtros" aria-label="Filtros de pesquisa">
+        <div class="filtros-grid">
+          <div class="campo">
+            <label for="filtro-status">Estado</label>
+            <select id="filtro-status">
+              <option value="ATIVO" selected>Ativos</option>
+              <option value="REENCONTRADO">Reencontrados</option>
+              <option value="TODOS">Todos</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="filtro-tipo">Tipo</label>
+            <select id="filtro-tipo">
+              <option value="TODOS" selected>Todos</option>
+              <option value="PERDIDO">Perdido</option>
+              <option value="ENCONTRADO">Encontrado</option>
+            </select>
+          </div>
+
+          <div class="campo campo-alargado">
+            <label for="filtro-bairro">Bairro</label>
+            <input
+              type="text"
+              id="filtro-bairro"
+              placeholder="Filtrar por bairro..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+      </section>
+
+      <div id="aviso-global" class="aviso oculto" role="status"></div>
+
+      <section aria-label="Lista de ocorrências">
+        <div id="lista-ocorrencias" class="grid-ocorrencias"></div>
+        <div id="estado-vazio" class="estado-vazio oculto">
+          <p>Nenhuma ocorrência encontrada com os filtros atuais.</p>
+          <button type="button" id="btn-limpar-filtros" class="btn btn-secundario">
+            Limpar filtros
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal de criação / edição de ocorrência -->
   <div id="modal-ocorrencia" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
     <div class="modal-caixa">
       <div class="modal-cabecalho">
         <div>
           <h2 id="titulo-modal">Nova ocorrência</h2>
-          <p class="modal-subtitulo">Preencha os dados para publicar ou atualizar um registo.</p>
+          <p class="modal-subtitulo">Preencha os dados para publicar ou atualizar um registro.</p>
         </div>
         <button type="button" id="btn-fechar-modal" class="btn-icone" aria-label="Fechar janela">
           &times;
@@ -149,7 +250,7 @@
         </fieldset>
 
         <fieldset class="grupo-form">
-          <legend>3. Localização e contacto</legend>
+          <legend>3. Localização e contato</legend>
           <div class="linha-2">
             <div class="campo">
               <label for="campo-bairro">Bairro *</label>
@@ -163,7 +264,7 @@
             </div>
 
             <div class="campo">
-              <label for="campo-contato">Contacto (telefone/WhatsApp) *</label>
+              <label for="campo-contato">Contato (telefone/WhatsApp) *</label>
               <input
                 type="text"
                 id="campo-contato"
@@ -209,7 +310,7 @@
             Cancelar
           </button>
           <button type="submit" id="btn-salvar-ocorrencia" class="btn btn-primario">
-            Guardar ocorrência
+            Salvar ocorrência
           </button>
         </div>
       </form>

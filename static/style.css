@@ -42,6 +42,70 @@ body {
   display: none !important;
 }
 
+/* Tela de cadastro / login */
+.tela-auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  background-color: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 26px;
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-cabecalho h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.auth-cabecalho p {
+  font-size: 0.9rem;
+  color: var(--texto-secundario);
+  margin-top: 4px;
+}
+
+.auth-abas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background-color: var(--superficie-suave);
+  padding: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--borda);
+}
+
+.aba-btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aba-btn.ativa {
+  background-color: var(--superficie);
+  color: var(--primaria);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.btn-bloco {
+  width: 100%;
+}
+
 /* Cabeçalho */
 .topo {
   background-color: var(--superficie);
@@ -57,6 +121,13 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  flex-wrap: wrap;
+}
+
+.topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -222,7 +293,7 @@ body {
   color: var(--perigo-texto);
 }
 
-/* Grelha e cartões */
+/* Grade e cartões */
 .grid-ocorrencias {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

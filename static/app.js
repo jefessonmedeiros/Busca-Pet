@@ -1,4 +1,27 @@
-const API_BASE = "/api/ocorrencias";
+const API_OCORRENCIAS = "/api/ocorrencias";
+const API_AUTH = "/api/auth";
+const STORAGE_TOKEN_KEY = "busca_pet_token";
+const STORAGE_USER_KEY = "busca_pet_usuario";
+
+const telaAuth = document.getElementById("tela-autenticacao");
+const telaPrincipal = document.getElementById("tela-principal");
+const saudacaoUsuario = document.getElementById("saudacao-usuario");
+const btnSair = document.getElementById("btn-sair");
+
+const abaCadastro = document.getElementById("aba-cadastro");
+const abaLogin = document.getElementById("aba-login");
+const formCadastro = document.getElementById("form-cadastro");
+const formLogin = document.getElementById("form-login");
+const erroAuth = document.getElementById("erro-auth");
+const erroLogin = document.getElementById("erro-login");
+const btnEnviarCadastro = document.getElementById("btn-enviar-cadastro");
+const btnEnviarLogin = document.getElementById("btn-enviar-login");
+
+const cadastroNome = document.getElementById("cadastro-nome");
+const cadastroEmail = document.getElementById("cadastro-email");
+const cadastroSenha = document.getElementById("cadastro-senha");
+const loginEmail = document.getElementById("login-email");
+const loginSenha = document.getElementById("login-senha");
 
 const filtroStatus = document.getElementById("filtro-status");
 const filtroTipo = document.getElementById("filtro-tipo");
@@ -33,8 +56,69 @@ const campoDescricao = document.getElementById("campo-descricao");
 const blocoPreview = document.getElementById("pre-visualizacao-foto");
 const imgPreview = document.getElementById("img-preview");
 
-let ocorrenciasAtuais = [];
 let debounceBairro = null;
+
+function obterToken() {
+  return localStorage.getItem(STORAGE_TOKEN_KEY) || "";
+}
+
+function obterUsuarioSalvo() {
+  const bruto = localStorage.getItem(STORAGE_USER_KEY);
+  if (!bruto) return null;
+  try {
+    return JSON.parse(bruto);
+  } catch {
+    return null;
+  }
+}
+
+function salvarSessao(authData) {
+  localStorage.setItem(STORAGE_TOKEN_KEY, authData.access_token);
+  localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(authData.usuario));
+}
+
+function limparSessao() {
+  localStorage.removeItem(STORAGE_TOKEN_KEY);
+  localStorage.removeItem(STORAGE_USER_KEY);
+}
+
+function alternarAbaAuth(modo) {
+  erroAuth.classList.add("oculto");
+  erroLogin.classList.add("oculto");
+
+  if (modo === "cadastro") {
+    abaCadastro.classList.add("ativa");
+    abaCadastro.setAttribute("aria-selected", "true");
+    abaLogin.classList.remove("ativa");
+    abaLogin.setAttribute("aria-selected", "false");
+    formCadastro.classList.remove("oculto");
+    formLogin.classList.add("oculto");
+  } else {
+    abaLogin.classList.add("ativa");
+    abaLogin.setAttribute("aria-selected", "true");
+    abaCadastro.classList.remove("ativa");
+    abaCadastro.setAttribute("aria-selected", "false");
+    formLogin.classList.remove("oculto");
+    formCadastro.classList.add("oculto");
+  }
+}
+
+function abrirTelaPrincipal(usuario) {
+  telaAuth.classList.add("oculto");
+  telaPrincipal.classList.remove("oculto");
+  if (usuario?.nome) {
+    saudacaoUsuario.textContent = `Olá, ${usuario.nome} — registre e consulte ocorrências de animais.`;
+  } else {
+    saudacaoUsuario.textContent = "Registro e consulta comunitária com atualização em tempo real.";
+  }
+  carregarOcorrencias();
+}
+
+function abrirTelaAutenticacao(modo = "cadastro") {
+  telaPrincipal.classList.add("oculto");
+  telaAuth.classList.remove("oculto");
+  alternarAbaAuth(modo);
+}
 
 function mostrarAviso(mensagem, tipo = "sucesso") {
   avisoGlobal.textContent = mensagem;
@@ -79,7 +163,7 @@ function abrirModalParaCriar() {
   campoStatus.value = "ATIVO";
   blocoStatus.classList.add("oculto");
   tituloModal.textContent = "Nova ocorrência";
-  btnSalvar.textContent = "Guardar ocorrência";
+  btnSalvar.textContent = "Salvar ocorrência";
   limparErroForm();
   atualizarPreviewFoto();
   modal.classList.remove("oculto");
@@ -102,7 +186,7 @@ function abrirModalParaEditar(item) {
   campoDescricao.value = item.descricao || "";
 
   tituloModal.textContent = `Editar ocorrência — ${item.nome_pet || "Sem nome"}`;
-  btnSalvar.textContent = "Guardar alterações";
+  btnSalvar.textContent = "Salvar alterações";
   limparErroForm();
   atualizarPreviewFoto();
   modal.classList.remove("oculto");
@@ -169,7 +253,7 @@ function criarCartao(item) {
 
   const contatoLinha = document.createElement("p");
   contatoLinha.className = "cartao-meta";
-  contatoLinha.innerHTML = `<strong>Contacto:</strong> `;
+  contatoLinha.innerHTML = `<strong>Contato:</strong> `;
   contatoLinha.append(document.createTextNode(item.contato || "Não informado"));
 
   corpo.append(etiquetas, titulo, bairroLinha, detalhesLinha, contatoLinha);
@@ -213,7 +297,6 @@ function criarCartao(item) {
 }
 
 function renderizarLista(itens) {
-  ocorrenciasAtuais = itens;
   listaOcorrencias.innerHTML = "";
 
   if (!itens || itens.length === 0) {
@@ -235,7 +318,7 @@ async function carregarOcorrencias() {
   });
 
   try {
-    const resposta = await fetch(`${API_BASE}?${params.toString()}`);
+    const resposta = await fetch(`${API_OCORRENCIAS}?${params.toString()}`);
     if (!resposta.ok) {
       throw new Error("Não foi possível carregar as ocorrências.");
     }
@@ -248,7 +331,7 @@ async function carregarOcorrencias() {
 
 async function marcarReencontrado(id) {
   try {
-    const resposta = await fetch(`${API_BASE}/${id}`, {
+    const resposta = await fetch(`${API_OCORRENCIAS}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "REENCONTRADO" }),
@@ -265,12 +348,12 @@ async function marcarReencontrado(id) {
 
 async function excluirOcorrencia(id, nome) {
   const alvo = nome ? `"${nome}"` : "esta ocorrência";
-  if (!confirm(`Tem a certeza de que pretende excluir ${alvo}?`)) {
+  if (!confirm(`Tem certeza de que deseja excluir ${alvo}?`)) {
     return;
   }
 
   try {
-    const resposta = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+    const resposta = await fetch(`${API_OCORRENCIAS}/${id}`, { method: "DELETE" });
     if (!resposta.ok) {
       throw new Error("Não foi possível excluir a ocorrência.");
     }
@@ -280,6 +363,101 @@ async function excluirOcorrencia(id, nome) {
     mostrarAviso(erro.message || "Erro ao excluir ocorrência.", "erro");
   }
 }
+
+formCadastro.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  erroAuth.classList.add("oculto");
+
+  const nome = cadastroNome.value.trim();
+  const email = cadastroEmail.value.trim();
+  const senha = cadastroSenha.value;
+
+  if (nome.length < 2) {
+    erroAuth.textContent = "Informe seu nome.";
+    erroAuth.classList.remove("oculto");
+    cadastroNome.focus();
+    return;
+  }
+
+  if (senha.length < 6) {
+    erroAuth.textContent = "A senha deve ter pelo menos 6 caracteres.";
+    erroAuth.classList.remove("oculto");
+    cadastroSenha.focus();
+    return;
+  }
+
+  btnEnviarCadastro.disabled = true;
+  const textoOriginal = btnEnviarCadastro.textContent;
+  btnEnviarCadastro.textContent = "Cadastrando...";
+
+  try {
+    const resposta = await fetch(`${API_AUTH}/registrar`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome, email, senha }),
+    });
+
+    const dados = await resposta.json().catch(() => null);
+    if (!resposta.ok) {
+      throw new Error(dados?.detail || "Não foi possível concluir o cadastro.");
+    }
+
+    salvarSessao(dados);
+    formCadastro.reset();
+    abrirTelaPrincipal(dados.usuario);
+    mostrarAviso(`Cadastro concluído! Bem-vindo, ${dados.usuario.nome}.`);
+  } catch (erro) {
+    erroAuth.textContent = erro.message || "Erro ao cadastrar.";
+    erroAuth.classList.remove("oculto");
+  } finally {
+    btnEnviarCadastro.disabled = false;
+    btnEnviarCadastro.textContent = textoOriginal;
+  }
+});
+
+formLogin.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  erroLogin.classList.add("oculto");
+
+  const email = loginEmail.value.trim();
+  const senha = loginSenha.value;
+
+  btnEnviarLogin.disabled = true;
+  const textoOriginal = btnEnviarLogin.textContent;
+  btnEnviarLogin.textContent = "Entrando...";
+
+  try {
+    const resposta = await fetch(`${API_AUTH}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, senha }),
+    });
+
+    const dados = await resposta.json().catch(() => null);
+    if (!resposta.ok) {
+      throw new Error(dados?.detail || "E-mail ou senha inválidos.");
+    }
+
+    salvarSessao(dados);
+    formLogin.reset();
+    abrirTelaPrincipal(dados.usuario);
+    mostrarAviso(`Bem-vindo de volta, ${dados.usuario.nome}.`);
+  } catch (erro) {
+    erroLogin.textContent = erro.message || "Erro ao entrar.";
+    erroLogin.classList.remove("oculto");
+  } finally {
+    btnEnviarLogin.disabled = false;
+    btnEnviarLogin.textContent = textoOriginal;
+  }
+});
+
+btnSair.addEventListener("click", () => {
+  limparSessao();
+  abrirTelaAutenticacao("login");
+});
+
+abaCadastro.addEventListener("click", () => alternarAbaAuth("cadastro"));
+abaLogin.addEventListener("click", () => alternarAbaAuth("login"));
 
 form.addEventListener("submit", async (evento) => {
   evento.preventDefault();
@@ -295,7 +473,7 @@ form.addEventListener("submit", async (evento) => {
   }
 
   if (!contato) {
-    mostrarErroForm("Informe um contacto para retorno.");
+    mostrarErroForm("Informe um contato para retorno.");
     campoContato.focus();
     return;
   }
@@ -317,32 +495,38 @@ form.addEventListener("submit", async (evento) => {
     payload.status = campoStatus.value;
   }
 
+  const cabecalhos = { "Content-Type": "application/json" };
+  const token = obterToken();
+  if (token) {
+    cabecalhos.Authorization = `Bearer ${token}`;
+  }
+
   btnSalvar.disabled = true;
   const textoOriginal = btnSalvar.textContent;
-  btnSalvar.textContent = "A guardar...";
+  btnSalvar.textContent = "Salvando...";
 
   try {
-    const url = idEdicao ? `${API_BASE}/${idEdicao}` : API_BASE;
+    const url = idEdicao ? `${API_OCORRENCIAS}/${idEdicao}` : API_OCORRENCIAS;
     const metodo = idEdicao ? "PUT" : "POST";
 
     const resposta = await fetch(url, {
       method: metodo,
-      headers: { "Content-Type": "application/json" },
+      headers: cabecalhos,
       body: JSON.stringify(payload),
     });
 
     if (!resposta.ok) {
       const detalhe = await resposta.json().catch(() => null);
-      throw new Error(detalhe?.detail || "Falha ao guardar a ocorrência.");
+      throw new Error(detalhe?.detail || "Falha ao salvar a ocorrência.");
     }
 
     fecharModal();
     mostrarAviso(
-      idEdicao ? "Ocorrência atualizada com sucesso." : "Nova ocorrência registada."
+      idEdicao ? "Ocorrência atualizada com sucesso." : "Nova ocorrência registrada."
     );
     await carregarOcorrencias();
   } catch (erro) {
-    mostrarErroForm(erro.message || "Erro inesperado ao guardar.");
+    mostrarErroForm(erro.message || "Erro inesperado ao salvar.");
   } finally {
     btnSalvar.disabled = false;
     btnSalvar.textContent = textoOriginal;
@@ -381,4 +565,29 @@ btnLimparFiltros.addEventListener("click", () => {
   carregarOcorrencias();
 });
 
-carregarOcorrencias();
+async function iniciarAplicacao() {
+  const token = obterToken();
+  const usuarioSalvo = obterUsuarioSalvo();
+
+  if (!token) {
+    abrirTelaAutenticacao("cadastro");
+    return;
+  }
+
+  try {
+    const resposta = await fetch(`${API_AUTH}/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!resposta.ok) {
+      throw new Error("Sessão expirada");
+    }
+    const usuarioAtual = await resposta.json();
+    localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(usuarioAtual));
+    abrirTelaPrincipal(usuarioAtual);
+  } catch {
+    limparSessao();
+    abrirTelaAutenticacao(usuarioSalvo ? "login" : "cadastro");
+  }
+}
+
+iniciarAplicacao();
