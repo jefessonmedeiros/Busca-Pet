@@ -3,6 +3,7 @@ const API_AUTH = "/api/auth";
 const STORAGE_TOKEN_KEY = "busca_pet_token";
 const STORAGE_USER_KEY = "busca_pet_usuario";
 
+const vitrineInicial = document.getElementById("vitrine-inicial");
 const telaAuth = document.getElementById("tela-autenticacao");
 const telaPrincipal = document.getElementById("tela-principal");
 const saudacaoUsuario = document.getElementById("saudacao-usuario");
@@ -121,6 +122,9 @@ function alternarAbaAuth(modo) {
 }
 
 function abrirTelaPrincipal(usuario) {
+  if (vitrineInicial) {
+    vitrineInicial.classList.add("oculto");
+  }
   telaAuth.classList.add("oculto");
   telaPrincipal.classList.remove("oculto");
   if (usuario?.nome) {
@@ -133,6 +137,9 @@ function abrirTelaPrincipal(usuario) {
 
 function abrirTelaAutenticacao(modo = "cadastro") {
   telaPrincipal.classList.add("oculto");
+  if (vitrineInicial) {
+    vitrineInicial.classList.remove("oculto");
+  }
   telaAuth.classList.remove("oculto");
   alternarAbaAuth(modo);
 }
