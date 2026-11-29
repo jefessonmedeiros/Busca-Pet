@@ -3,11 +3,19 @@ const API_AUTH = "/api/auth";
 const STORAGE_TOKEN_KEY = "busca_pet_token";
 const STORAGE_USER_KEY = "busca_pet_usuario";
 
-const vitrineInicial = document.getElementById("vitrine-inicial");
+const landingPage = document.getElementById("landing-page");
 const telaAuth = document.getElementById("tela-autenticacao");
 const telaPrincipal = document.getElementById("tela-principal");
 const saudacaoUsuario = document.getElementById("saudacao-usuario");
 const btnSair = document.getElementById("btn-sair");
+
+const lpBtnEntrar = document.getElementById("lp-btn-entrar");
+const lpBtnEntrarRodape = document.getElementById("lp-btn-entrar-rodape");
+const lpBtnCadastrarTopo = document.getElementById("lp-btn-cadastrar-topo");
+const lpBtnCadastrarHero = document.getElementById("lp-btn-cadastrar-hero");
+const lpBtnCadastrarChecklist = document.getElementById("lp-btn-cadastrar-checklist");
+const lpBtnCadastrarRodape = document.getElementById("lp-btn-cadastrar-rodape");
+const btnVoltarLanding = document.getElementById("btn-voltar-landing");
 
 const abaCadastro = document.getElementById("aba-cadastro");
 const abaLogin = document.getElementById("aba-login");
@@ -121,9 +129,18 @@ function alternarAbaAuth(modo) {
   }
 }
 
+function abrirLandingPage() {
+  telaPrincipal.classList.add("oculto");
+  telaAuth.classList.add("oculto");
+  if (landingPage) {
+    landingPage.classList.remove("oculto");
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function abrirTelaPrincipal(usuario) {
-  if (vitrineInicial) {
-    vitrineInicial.classList.add("oculto");
+  if (landingPage) {
+    landingPage.classList.add("oculto");
   }
   telaAuth.classList.add("oculto");
   telaPrincipal.classList.remove("oculto");
@@ -136,12 +153,13 @@ function abrirTelaPrincipal(usuario) {
 }
 
 function abrirTelaAutenticacao(modo = "cadastro") {
-  telaPrincipal.classList.add("oculto");
-  if (vitrineInicial) {
-    vitrineInicial.classList.remove("oculto");
+  if (landingPage) {
+    landingPage.classList.add("oculto");
   }
+  telaPrincipal.classList.add("oculto");
   telaAuth.classList.remove("oculto");
   alternarAbaAuth(modo);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function mostrarAviso(mensagem, tipo = "sucesso") {
@@ -482,9 +500,27 @@ formLogin.addEventListener("submit", async (evento) => {
   }
 });
 
+[lpBtnCadastrarTopo, lpBtnCadastrarHero, lpBtnCadastrarChecklist, lpBtnCadastrarRodape].forEach(
+  (btn) => {
+    if (btn) {
+      btn.addEventListener("click", () => abrirTelaAutenticacao("cadastro"));
+    }
+  }
+);
+
+[lpBtnEntrar, lpBtnEntrarRodape].forEach((btn) => {
+  if (btn) {
+    btn.addEventListener("click", () => abrirTelaAutenticacao("login"));
+  }
+});
+
+if (btnVoltarLanding) {
+  btnVoltarLanding.addEventListener("click", abrirLandingPage);
+}
+
 btnSair.addEventListener("click", () => {
   limparSessao();
-  abrirTelaAutenticacao("login");
+  abrirLandingPage();
 });
 
 abaCadastro.addEventListener("click", () => alternarAbaAuth("cadastro"));
@@ -592,10 +628,9 @@ btnLimparFiltros.addEventListener("click", () => {
 
 async function iniciarAplicacao() {
   const token = obterToken();
-  const usuarioSalvo = obterUsuarioSalvo();
 
   if (!token) {
-    abrirTelaAutenticacao("cadastro");
+    abrirLandingPage();
     return;
   }
 
@@ -611,7 +646,7 @@ async function iniciarAplicacao() {
     abrirTelaPrincipal(usuarioAtual);
   } catch {
     limparSessao();
-    abrirTelaAutenticacao(usuarioSalvo ? "login" : "cadastro");
+    abrirLandingPage();
   }
 }
 

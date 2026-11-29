@@ -3,163 +3,392 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Busca Pet — Cadastro, login e consulta de animais</title>
+  <title>Busca Pet — Rede comunitária para animais perdidos e encontrados</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <!-- Vitrine inicial antes do cadastro / login -->
-  <div id="vitrine-inicial" class="vitrine-wrapper">
-    <header class="vitrine-topo">
-      <div class="container vitrine-topo-conteudo">
-        <div class="vitrine-marca">
+  <!-- Landing page completa e independente da tela de cadastro/login -->
+  <div id="landing-page" class="lp-pagina">
+    <header class="lp-header">
+      <div class="container lp-header-conteudo">
+        <a href="#topo-lp" class="lp-logo">
           <span class="marca-selo">Busca Pet</span>
-          <span class="vitrine-tag">Rede comunitária</span>
-        </div>
-        <nav class="vitrine-nav" aria-label="Navegação da apresentação">
-          <a href="#como-funciona-lp" class="vitrine-link">Como funciona</a>
-          <a href="#destaques-lp" class="vitrine-link">Destaques</a>
-          <a href="#tela-autenticacao" class="btn btn-primario btn-sm">
-            Cadastre-se e ajude os animais
-          </a>
+          <span class="lp-logo-sub">Rede Comunitária</span>
+        </a>
+
+        <nav class="lp-menu" aria-label="Seções da página inicial">
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#recursos">Recursos</a>
+          <a href="#casos-reais">Reencontros</a>
+          <a href="#duvidas">Dúvidas</a>
         </nav>
+
+        <div class="lp-header-acoes">
+          <button type="button" id="lp-btn-entrar" class="btn btn-secundario btn-sm">
+            Entrar
+          </button>
+          <button type="button" id="lp-btn-cadastrar-topo" class="btn btn-primario btn-sm">
+            Cadastre-se e ajude os animais
+          </button>
+        </div>
       </div>
     </header>
 
-    <main class="container">
-      <section class="lp-hero" aria-label="Apresentação do Busca Pet">
-        <div class="lp-hero-texto">
-          <span class="lp-selo-destaque">Apoio rápido para cães e gatos</span>
-          <h1>Cadastre-se e ajude os animais a voltarem para casa</h1>
-          <p class="lp-descricao">
-            O <strong>Busca Pet</strong> conecta moradores para divulgar animais perdidos ou
-            encontrados, filtrar ocorrências por bairro e acelerar cada reencontro com
-            informações organizadas e contato direto.
-          </p>
-
-          <div class="lp-acoes">
-            <a href="#tela-autenticacao" class="btn btn-primario">
-              Cadastre-se e ajude os animais
-            </a>
-            <a href="#como-funciona-lp" class="btn btn-secundario">
-              Entender como funciona
-            </a>
-          </div>
-
-          <div class="lp-metricas" aria-label="Destaques da plataforma">
-            <div class="lp-metrica-item">
-              <strong>Perdidos e encontrados</strong>
-              <span>Registro claro com espécie, porte, cor e bairro</span>
-            </div>
-            <div class="lp-metrica-item">
-              <strong>Filtro por região</strong>
-              <span>Acompanhe casos ativos perto de você</span>
-            </div>
-            <div class="lp-metrica-item">
-              <strong>Controle por conta</strong>
-              <span>Somente quem cadastrou altera ou remove</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="lp-hero-visual" aria-hidden="true">
-          <div class="lp-ilustracao-card">
-            <svg viewBox="0 0 420 280" class="lp-svg" role="img" aria-label="Ilustração de cachorro e gato em destaque">
-              <defs>
-                <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#eff6ff" />
-                  <stop offset="100%" stop-color="#dcfce7" />
-                </linearGradient>
-              </defs>
-              <rect x="0" y="0" width="420" height="280" rx="20" fill="url(#bgGrad)" />
-              <circle cx="340" cy="62" r="34" fill="#fde68a" opacity="0.7" />
-              <circle cx="72" cy="226" r="44" fill="#bfdbfe" opacity="0.65" />
-
-              <!-- Cachorro estilizado -->
-              <g transform="translate(86, 86)">
-                <ellipse cx="78" cy="128" rx="56" ry="34" fill="#d97706" />
-                <circle cx="122" cy="76" r="34" fill="#f59e0b" />
-                <ellipse cx="96" cy="74" rx="11" ry="22" transform="rotate(18 96 74)" fill="#92400e" />
-                <ellipse cx="146" cy="74" rx="11" ry="22" transform="rotate(-18 146 74)" fill="#92400e" />
-                <circle cx="112" cy="70" r="4" fill="#1e293b" />
-                <circle cx="134" cy="70" r="4" fill="#1e293b" />
-                <ellipse cx="123" cy="83" rx="6" ry="4.5" fill="#1e293b" />
-                <path d="M 115 91 Q 123 99 131 91" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" />
-                <rect x="42" y="146" width="14" height="32" rx="7" fill="#b45309" />
-                <rect x="98" y="146" width="14" height="32" rx="7" fill="#b45309" />
-                <path d="M 26 116 Q 4 96 16 76" stroke="#b45309" stroke-width="10" fill="none" stroke-linecap="round" />
-              </g>
-
-              <!-- Gato estilizado -->
-              <g transform="translate(238, 114)">
-                <ellipse cx="56" cy="100" rx="38" ry="28" fill="#fb923c" />
-                <circle cx="64" cy="58" r="26" fill="#fdba74" />
-                <polygon points="44,40 40,16 58,32" fill="#fb923c" />
-                <polygon points="72,32 88,16 84,40" fill="#fb923c" />
-                <circle cx="55" cy="55" r="3.5" fill="#1e293b" />
-                <circle cx="73" cy="55" r="3.5" fill="#1e293b" />
-                <polygon points="64,61 60,66 68,66" fill="#ea580c" />
-                <line x1="34" y1="62" x2="48" y2="64" stroke="#475569" stroke-width="2" />
-                <line x1="34" y1="69" x2="48" y2="68" stroke="#475569" stroke-width="2" />
-                <line x1="80" y1="64" x2="94" y2="62" stroke="#475569" stroke-width="2" />
-                <line x1="80" y1="68" x2="94" y2="69" stroke="#475569" stroke-width="2" />
-                <path d="M 92 106 Q 118 96 112 72" stroke="#ea580c" stroke-width="8" fill="none" stroke-linecap="round" />
-              </g>
-            </svg>
-            <div class="lp-legenda-foto">
-              <strong>Cada aviso importa</strong>
-              <span>Foto, bairro e contato em um só lugar para ajudar a comunidade.</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="como-funciona-lp" class="lp-secao" aria-label="Como funciona">
-        <div class="lp-secao-cabecalho">
-          <span class="lp-subtag">Passo a passo</span>
-          <h2>Como funciona o Busca Pet</h2>
-          <p>Simples de publicar, fácil de consultar e feito para agir rápido.</p>
-        </div>
-
-        <div class="lp-grid-3">
-          <article class="lp-card">
-            <span class="lp-passo">01</span>
-            <h3>Crie sua conta ou entre</h3>
-            <p>Acesse a área de cadastro logo abaixo para publicar ocorrências e acompanhar atualizações.</p>
-          </article>
-
-          <article class="lp-card">
-            <span class="lp-passo">02</span>
-            <h3>Informe os detalhes do animal</h3>
-            <p>Registre se o pet está perdido ou encontrado, adicione bairro, cor, porte, foto e telefone.</p>
-          </article>
-
-          <article class="lp-card">
-            <span class="lp-passo">03</span>
-            <h3>Filtre e ajude no reencontro</h3>
-            <p>Busque por bairro e situação, entre em contato e atualize o status quando o animal voltar para casa.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="destaques-lp" class="lp-secao lp-faixa-cta" aria-label="Chamada para participar">
-        <div class="lp-cta-box">
-          <div>
-            <h2>Pronto para ajudar um animal da sua região?</h2>
-            <p>
-              Cadastre-se gratuitamente abaixo e faça parte da rede que ajuda a reunir famílias e pets.
+    <main id="topo-lp">
+      <!-- Hero principal -->
+      <section class="lp-hero">
+        <div class="container lp-hero-grid">
+          <div class="lp-hero-coluna-texto">
+            <span class="lp-pill">Apoio local para cães e gatos</span>
+            <h1>Cada minuto conta para um animal voltar para casa</h1>
+            <p class="lp-hero-lead">
+              O <strong>Busca Pet</strong> reúne moradores, protetores e famílias para registrar
+              animais perdidos ou encontrados, filtrar ocorrências por bairro e acelerar o
+              contato direto sem perder informações importantes.
             </p>
+
+            <div class="lp-hero-botoes">
+              <button type="button" id="lp-btn-cadastrar-hero" class="btn btn-primario">
+                Cadastre-se e ajude os animais
+              </button>
+              <a href="#como-funciona" class="btn btn-secundario">
+                Ver como funciona
+              </a>
+            </div>
+
+            <div class="lp-indicadores">
+              <div class="lp-indicador">
+                <strong>Filtro por bairro</strong>
+                <span>Foco nos arredores onde o pet foi visto</span>
+              </div>
+              <div class="lp-indicador">
+                <strong>Status em tempo real</strong>
+                <span>Marque como reencontrado assim que der certo</span>
+              </div>
+              <div class="lp-indicador">
+                <strong>Acesso protegido</strong>
+                <span>Somente quem criou a ocorrência edita ou exclui</span>
+              </div>
+            </div>
           </div>
-          <a href="#tela-autenticacao" class="btn btn-primario">
-            Cadastre-se e ajude os animais
-          </a>
+
+          <div class="lp-hero-coluna-visual">
+            <div class="lp-painel-ilustracao">
+              <svg
+                viewBox="0 0 520 360"
+                class="lp-ilustracao-svg"
+                role="img"
+                aria-label="Cena de bairro com cachorro caramelo, gato laranja e mapa de localização"
+              >
+                <defs>
+                  <linearGradient id="ceuGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#dbeafe" />
+                    <stop offset="100%" stop-color="#eff6ff" />
+                  </linearGradient>
+                  <linearGradient id="gramaGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#dcfce7" />
+                    <stop offset="100%" stop-color="#bbf7d0" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Fundo e rua/bairro -->
+                <rect x="0" y="0" width="520" height="360" rx="22" fill="url(#ceuGrad)" />
+                <circle cx="445" cy="68" r="36" fill="#fde68a" opacity="0.85" />
+                <path d="M 0 265 Q 260 245 520 272 L 520 360 L 0 360 Z" fill="url(#gramaGrad)" />
+                <path d="M 0 296 Q 250 282 520 308 L 520 332 Q 250 308 0 322 Z" fill="#cbd5e1" />
+                <line x1="24" y1="312" x2="496" y2="320" stroke="#ffffff" stroke-width="3" stroke-dasharray="14 12" />
+
+                <!-- Casas ao fundo -->
+                <g opacity="0.9">
+                  <rect x="38" y="156" width="96" height="96" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+                  <polygon points="30,160 86,112 142,160" fill="#93c5fd" />
+                  <rect x="56" y="196" width="22" height="56" rx="4" fill="#dbeafe" />
+                  <rect x="92" y="182" width="24" height="24" rx="4" fill="#fef3c7" />
+
+                  <rect x="378" y="168" width="98" height="88" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+                  <polygon points="370,172 427,126 484,172" fill="#86efac" />
+                  <rect x="416" y="204" width="22" height="52" rx="4" fill="#dcfce7" />
+                </g>
+
+                <!-- Cartão flutuante de ocorrência ativa -->
+                <g transform="translate(154, 34)">
+                  <rect x="0" y="0" width="212" height="74" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+                  <rect x="14" y="14" width="76" height="22" rx="11" fill="#dbeafe" />
+                  <text x="52" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">PERDIDO • ATIVO</text>
+                  <text x="14" y="55" font-size="13" font-weight="700" fill="#0f172a">Thor • Bairro Centro</text>
+                </g>
+
+                <!-- Cachorro caramelo em primeiro plano -->
+                <g transform="translate(106, 146)">
+                  <ellipse cx="86" cy="132" rx="58" ry="34" fill="#d97706" />
+                  <circle cx="132" cy="78" r="35" fill="#f59e0b" />
+                  <ellipse cx="104" cy="76" rx="12" ry="23" transform="rotate(18 104 76)" fill="#92400e" />
+                  <ellipse cx="158" cy="76" rx="12" ry="23" transform="rotate(-18 158 76)" fill="#92400e" />
+                  <circle cx="121" cy="72" r="4.2" fill="#0f172a" />
+                  <circle cx="144" cy="72" r="4.2" fill="#0f172a" />
+                  <ellipse cx="133" cy="86" rx="6.5" ry="4.8" fill="#0f172a" />
+                  <path d="M 124 94 Q 133 103 142 94" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round" />
+                  <!-- Coleira azul -->
+                  <path d="M 106 104 Q 132 116 158 102" stroke="#1d4ed8" stroke-width="6" fill="none" stroke-linecap="round" />
+                  <circle cx="132" cy="113" r="5" fill="#facc15" />
+                  <rect x="46" y="150" width="15" height="34" rx="7.5" fill="#b45309" />
+                  <rect x="106" y="150" width="15" height="34" rx="7.5" fill="#b45309" />
+                  <path d="M 28 118 Q 2 96 16 74" stroke="#b45309" stroke-width="10" fill="none" stroke-linecap="round" />
+                </g>
+
+                <!-- Gato laranja ao lado -->
+                <g transform="translate(284, 174)">
+                  <ellipse cx="58" cy="102" rx="40" ry="28" fill="#fb923c" />
+                  <circle cx="66" cy="58" r="27" fill="#fdba74" />
+                  <polygon points="45,40 40,14 59,31" fill="#fb923c" />
+                  <polygon points="74,31 92,14 87,40" fill="#fb923c" />
+                  <circle cx="56" cy="55" r="3.6" fill="#0f172a" />
+                  <circle cx="75" cy="55" r="3.6" fill="#0f172a" />
+                  <polygon points="66,61 61,67 71,67" fill="#ea580c" />
+                  <line x1="33" y1="62" x2="48" y2="64" stroke="#475569" stroke-width="2" />
+                  <line x1="33" y1="70" x2="48" y2="69" stroke="#475569" stroke-width="2" />
+                  <line x1="82" y1="64" x2="97" y2="62" stroke="#475569" stroke-width="2" />
+                  <line x1="82" y1="69" x2="97" y2="70" stroke="#475569" stroke-width="2" />
+                  <path d="M 95 108 Q 124 96 116 70" stroke="#ea580c" stroke-width="8" fill="none" stroke-linecap="round" />
+                </g>
+              </svg>
+
+              <div class="lp-painel-rodape">
+                <div>
+                  <strong>Informação organizada no momento certo</strong>
+                  <span>Nome, espécie, porte, cor, bairro, telefone e foto em um só cartão.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Como funciona -->
+      <section id="como-funciona" class="lp-secao">
+        <div class="container">
+          <div class="lp-cabecalho-secao">
+            <span class="lp-subtitulo">Passo a passo</span>
+            <h2>Como o Busca Pet funciona na prática</h2>
+            <p>Um fluxo direto para quem perdeu um animal, encontrou na rua ou quer ajudar a divulgar.</p>
+          </div>
+
+          <div class="lp-grid-3">
+            <article class="lp-card">
+              <span class="lp-numero">01</span>
+              <h3>Crie sua conta ou faça login</h3>
+              <p>
+                Abra a tela de acesso para cadastrar seus dados e publicar ocorrências vinculadas à
+                sua conta com praticidade.
+              </p>
+            </article>
+
+            <article class="lp-card">
+              <span class="lp-numero">02</span>
+              <h3>Publique os detalhes do animal</h3>
+              <p>
+                Escolha se o registro é <strong>Perdido</strong> ou <strong>Encontrado</strong>,
+                informe bairro, telefone/WhatsApp, características e link de foto.
+              </p>
+            </article>
+
+            <article class="lp-card">
+              <span class="lp-numero">03</span>
+              <h3>Acompanhe e marque reencontrado</h3>
+              <p>
+                Filtre por estado, tipo e bairro para localizar casos próximos e atualize o status
+                assim que o animal voltar para casa.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recursos detalhados e checklist de ajuda -->
+      <section id="recursos" class="lp-secao lp-secao-alternada">
+        <div class="container lp-recursos-grid">
+          <div>
+            <div class="lp-cabecalho-secao">
+              <span class="lp-subtitulo">O que você encontra na plataforma</span>
+              <h2>Ferramentas pensadas para buscas reais</h2>
+              <p>
+                Evite postagens soltas que se perdem com o tempo: mantenha as informações claras e
+                atualizadas.
+              </p>
+            </div>
+
+            <div class="lp-lista-recursos">
+              <div class="lp-recurso-item">
+                <h3>Filtros rápidos por estado, tipo e bairro</h3>
+                <p>Alterna entre ocorrências ativas, reencontradas ou todas, filtrando por bairro em segundos.</p>
+              </div>
+              <div class="lp-recurso-item">
+                <h3>Edição e atualização de status</h3>
+                <p>Corrija descrições, atualize o contato ou marque o animal como reencontrado sem apagar o histórico.</p>
+              </div>
+              <div class="lp-recurso-item">
+                <h3>Permissões por autor da publicação</h3>
+                <p>Cada usuário gerencia apenas as próprias ocorrências, mantendo o mural organizado.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="lp-checklist-card" aria-label="Boas práticas ao publicar">
+            <h3>O que ajuda mais na hora de publicar?</h3>
+            <ul class="lp-checklist">
+              <li>
+                <strong>Bairro e referência:</strong> indique o bairro exato e pontos próximos de onde o pet foi visto.
+              </li>
+              <li>
+                <strong>Características visuais:</strong> informe porte, cor da pelagem, coleira ou marcas específicas.
+              </li>
+              <li>
+                <strong>Contato ativo:</strong> coloque um número de telefone ou WhatsApp que você responda rápido.
+              </li>
+              <li>
+                <strong>Foto nítida:</strong> uma boa imagem facilita o reconhecimento imediato por vizinhos.
+              </li>
+            </ul>
+            <button type="button" id="lp-btn-cadastrar-checklist" class="btn btn-primario btn-bloco">
+              Cadastre-se e ajude os animais
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Cenários / exemplos de uso -->
+      <section id="casos-reais" class="lp-secao">
+        <div class="container">
+          <div class="lp-cabecalho-secao">
+            <span class="lp-subtitulo">Situações do dia a dia</span>
+            <h2>Como a comunidade participa</h2>
+            <p>Exemplos de como o registro estruturado aproxima quem procura de quem encontrou.</p>
+          </div>
+
+          <div class="lp-grid-3">
+            <article class="lp-card lp-card-caso">
+              <span class="lp-tag-caso lp-tag-azul">Perdido</span>
+              <h3>Cão escapou após barulho ou portão aberto</h3>
+              <p>
+                O tutor registra foto, porte médio, cor caramelo, bairro e telefone para que
+                moradores da região avisem caso o vejam circulando.
+              </p>
+            </article>
+
+            <article class="lp-card lp-card-caso">
+              <span class="lp-tag-caso lp-tag-ambar">Encontrado</span>
+              <h3>Gato acolhido temporariamente na vizinhança</h3>
+              <p>
+                Quem encontrou o animal publica os detalhes e o bairro onde ele está seguro para
+                que o verdadeiro responsável entre em contato.
+              </p>
+            </article>
+
+            <article class="lp-card lp-card-caso lp-card-sucesso">
+              <span class="lp-tag-caso lp-tag-verde">Reencontrado</span>
+              <h3>Final feliz atualizado no mural</h3>
+              <p>
+                Após o contato e o reencontro, o responsável marca a ocorrência como reencontrada,
+                mantendo o painel transparente e atualizado.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Perguntas frequentes -->
+      <section id="duvidas" class="lp-secao lp-secao-alternada">
+        <div class="container">
+          <div class="lp-cabecalho-secao">
+            <span class="lp-subtitulo">Perguntas frequentes</span>
+            <h2>Dúvidas comuns antes de começar</h2>
+          </div>
+
+          <div class="lp-faq-grid">
+            <article class="lp-faq-item">
+              <h3>Preciso criar conta para publicar ou gerenciar ocorrências?</h3>
+              <p>
+                Sim. Ao clicar em <strong>Cadastre-se e ajude os animais</strong> ou <strong>Entrar</strong>,
+                você acessa a área de conta para registrar e gerenciar ocorrências.
+              </p>
+            </article>
+
+            <article class="lp-faq-item">
+              <h3>Posso editar uma ocorrência depois de publicada?</h3>
+              <p>
+                Sim. Nas ocorrências criadas pela sua conta, você pode editar informações ou marcar
+                como reencontrada a qualquer momento.
+              </p>
+            </article>
+
+            <article class="lp-faq-item">
+              <h3>Como encontro animais perto do meu bairro?</h3>
+              <p>
+                Dentro da tela principal, use os filtros de <strong>Estado</strong>, <strong>Tipo</strong>
+                e <strong>Bairro</strong> para refinar a listagem rapidamente.
+              </p>
+            </article>
+
+            <article class="lp-faq-item">
+              <h3>O que acontece quando o animal é reencontrado?</h3>
+              <p>
+                Você atualiza o estado para <strong>Reencontrado</strong>, deixando claro para a
+                comunidade que o caso já foi resolvido.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chamada final -->
+      <section class="lp-cta-final">
+        <div class="container">
+          <div class="lp-cta-final-box">
+            <div>
+              <h2>Faça parte da rede Busca Pet</h2>
+              <p>
+                Crie sua conta ou entre agora mesmo para divulgar ocorrências e ajudar animais da
+                sua região.
+              </p>
+            </div>
+            <div class="lp-cta-final-acoes">
+              <button type="button" id="lp-btn-cadastrar-rodape" class="btn btn-primario">
+                Cadastre-se e ajude os animais
+              </button>
+              <button type="button" id="lp-btn-entrar-rodape" class="btn btn-secundario">
+                Já tenho conta — Entrar
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
+
+    <footer class="lp-footer">
+      <div class="container lp-footer-conteudo">
+        <div>
+          <strong>Busca Pet</strong>
+          <p>Plataforma comunitária para registro e consulta de animais perdidos e encontrados.</p>
+        </div>
+        <div class="lp-footer-links">
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#recursos">Recursos</a>
+          <a href="#casos-reais">Reencontros</a>
+          <a href="#duvidas">Dúvidas</a>
+        </div>
+      </div>
+    </footer>
   </div>
 
-  <!-- Tela inicial de cadastro / login -->
-  <section id="tela-autenticacao" class="tela-auth" aria-label="Acesso à conta">
+  <!-- Tela exclusiva de cadastro / login (separada da landing page) -->
+  <section id="tela-autenticacao" class="tela-auth oculto" aria-label="Acesso à conta">
     <div class="auth-card">
+      <div class="auth-topo-voltar">
+        <button type="button" id="btn-voltar-landing" class="btn-link-voltar">
+          &larr; Voltar para a apresentação
+        </button>
+      </div>
+
       <div class="auth-cabecalho">
         <span class="marca-selo">Busca Pet</span>
         <h1>Bem-vindo ao Busca Pet</h1>
